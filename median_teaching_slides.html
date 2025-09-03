@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finding the Median in Grouped Data</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .slide {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+            animation: slideIn 0.5s ease-in-out;
+        }
+        
+        .slide.active {
+            display: block;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            color: #764ba2;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            padding: 15px 30px;
+            border-radius: 50px;
+            z-index: 1000;
+        }
+        
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 0 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .nav-btn:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+        
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .slide-counter {
+            color: white;
+            margin: 0 20px;
+            font-weight: bold;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 16px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            text-align: center;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .highlight {
+            background-color: #ffeb3b !important;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { background-color: #ffeb3b; }
+            50% { background-color: #ffc107; }
+            100% { background-color: #ffeb3b; }
+        }
+        
+        .formula {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #2196f3;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .example-box {
+            background: #f0f8e6;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #4caf50;
+            margin: 20px 0;
+        }
+        
+        .step {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .interactive-element {
+            background: #f3e5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .calculate-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 18px;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+        
+        .calculate-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+        
+        .result {
+            font-size: 20px;
+            font-weight: bold;
+            color: #d32f2f;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: Introduction -->
+        <div class="slide active">
+            <h1>📊 Finding the Median in Grouped Data</h1>
+            <h2>What is a Median?</h2>
+            <p>The median is the <strong>middle value</strong> when data is arranged in order. It's like finding the person in the middle of a line!</p>
+            
+            <div class="example-box">
+                <h3>🤔 Think About This:</h3>
+                <p>Imagine 7 people standing in a line by height: shortest to tallest. The median height is the height of the 4th person (the middle person).</p>
+                <p><strong>Heights:</strong> 150, 155, 160, <span style="color: red; font-weight: bold;">165</span>, 170, 175, 180 cm</p>
+                <p><strong>Median = 165 cm</strong></p>
+            </div>
+            
+            <h2>But What About Grouped Data?</h2>
+            <p>Sometimes our data comes in groups or ranges (like "1-2 weeks" or "2-3 weeks"). We can't line up individual values, so we need a special method!</p>
+        </div>
+
+        <!-- Slide 2: Understanding the Data -->
+        <div class="slide">
+            <h1>📋 Understanding Our Unemployment Data</h1>
+            <p>Let's look at the data from your table. This shows how long people were unemployed:</p>
+            
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Duration (Weeks)</th>
+                        <th>Number of People</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>< 1</td><td>71</td></tr>
+                    <tr><td>1-2</td><td>65</td></tr>
+                    <tr><td>2-3</td><td>49</td></tr>
+                    <tr><td>3-4</td><td>31</td></tr>
+                    <tr><td>4-8</td><td>74</td></tr>
+                    <tr><td>8-13</td><td>68</td></tr>
+                    <tr><td>13-26</td><td>93</td></tr>
+                    <tr><td>26-39</td><td>47</td></tr>
+                    <tr><td>39-52</td><td>25</td></tr>
+                    <tr><td>> 52</td><td>132</td></tr>
+                </tbody>
+            </table>
+            
+            <div class="example-box">
+                <h3>🎯 What This Means:</h3>
+                <p>• 71 people were unemployed for less than 1 week</p>
+                <p>• 65 people were unemployed for 1-2 weeks</p>
+                <p>• And so on...</p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Step 1 - Find Total -->
+        <div class="slide">
+            <h1>🔢 Step 1: Count All the People</h1>
+            <p>Before finding the middle, we need to know how many people we have in total!</p>
+            
+            <div class="interactive-element">
+                <h3>Let's Add Them Up:</h3>
+                <p>71 + 65 + 49 + 31 + 74 + 68 + 93 + 47 + 25 + 132 = ?</p>
+                <button class="calculate-btn" onclick="calculateTotal()">Click to Calculate Total</button>
+                <div id="totalResult" class="result"></div>
+            </div>
+            
+            <div class="step">
+                <h3>💡 Why This Matters:</h3>
+                <p>We need the total to find the position of the median. The median will be at position (N+1)/2, where N is the total number of people.</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: Step 2 - Find Median Position -->
+        <div class="slide">
+            <h1>🎯 Step 2: Find the Median Position</h1>
+            <p>Now that we know we have <strong>655 people</strong>, where is the middle person?</p>
+            
+            <div class="formula">
+                Median Position = (N + 1) ÷ 2 = (655 + 1) ÷ 2 = 328
+            </div>
+            
+            <div class="interactive-element">
+                <h3>🤔 What Does This Mean?</h3>
+                <p>The median is the value of the <strong>328th person</strong> when all 655 people are arranged in order by their unemployment duration.</p>
+                <button class="calculate-btn" onclick="showPosition()">Show Where the 328th Person Is</button>
+                <div id="positionResult" class="result"></div>
+            </div>
+            
+            <div class="example-box">
+                <h3>🎨 Visual Thinking:</h3>
+                <p>Imagine all 655 people standing in a line from shortest to longest unemployment period. The 328th person from the start (or end) gives us our median!</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: Step 3 - Find Cumulative Frequencies -->
+        <div class="slide">
+            <h1>📊 Step 3: Build a Cumulative Frequency Table</h1>
+            <p>We need to find which group contains the 328th person. Let's count running totals:</p>
+            
+            <table id="cumulativeTable">
+                <thead>
+                    <tr>
+                        <th>Duration (Weeks)</th>
+                        <th>Frequency</th>
+                        <th>Cumulative Frequency</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>< 1</td><td>71</td><td id="cum1">71</td></tr>
+                    <tr><td>1-2</td><td>65</td><td id="cum2">136</td></tr>
+                    <tr><td>2-3</td><td>49</td><td id="cum3">185</td></tr>
+                    <tr><td>3-4</td><td>31</td><td id="cum4">216</td></tr>
+                    <tr><td>4-8</td><td>74</td><td id="cum5">290</td></tr>
+                    <tr><td>8-13</td><td>68</td><td id="cum6">358</td></tr>
+                    <tr><td>13-26</td><td>93</td><td id="cum7">451</td></tr>
+                    <tr><td>26-39</td><td>47</td><td id="cum8">498</td></tr>
+                    <tr><td>39-52</td><td>25</td><td id="cum9">523</td></tr>
+                    <tr><td>> 52</td><td>132</td><td id="cum10">655</td></tr>
+                </tbody>
+            </table>
+            
+            <div class="interactive-element">
+                <button class="calculate-btn" onclick="highlightMedianClass()">Find Which Class Contains the 328th Person</button>
+                <div id="medianClassResult" class="result"></div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Step 4 - Apply the Median Formula -->
+        <div class="slide">
+            <h1>🧮 Step 4: Calculate the Exact Median</h1>
+            <p>We found that the 328th person falls in the <strong>8-13 weeks</strong> group. Now let's find the exact median value!</p>
+            
+            <div class="formula">
+                Median = L + [(N/2 - CF)/f] × h
+            </div>
+            
+            <div class="step">
+                <h3>📝 Let's Define Our Variables:</h3>
+                <p><strong>L</strong> = Lower boundary of median class = 8</p>
+                <p><strong>N</strong> = Total frequency = 655</p>
+                <p><strong>CF</strong> = Cumulative frequency before median class = 290</p>
+                <p><strong>f</strong> = Frequency of median class = 68</p>
+                <p><strong>h</strong> = Class interval = 13 - 8 = 5</p>
+            </div>
+            
+            <div class="interactive-element">
+                <button class="calculate-btn" onclick="calculateMedian()">Calculate Step by Step</button>
+                <div id="medianCalculation" class="result"></div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Final Answer and Interpretation -->
+        <div class="slide">
+            <h1>🎉 Final Answer and What It Means</h1>
+            <div id="finalAnswer" class="formula" style="font-size: 24px; color: #d32f2f;">
+                The Median = 10.79 weeks
+            </div>
+            
+            <div class="example-box">
+                <h3>🎯 What Does This Tell Us?</h3>
+                <p><strong>Interpretation:</strong> Half of the unemployed people found jobs within 10.79 weeks, and half took longer than 10.79 weeks.</p>
+                <p>This gives us a good sense of the "typical" unemployment duration!</p>
+            </div>
+            
+            <div class="step">
+                <h3>🔍 Why Use Median Instead of Average?</h3>
+                <p>The median is often better than the average (mean) when data has extreme values. Notice we have 132 people unemployed for more than 52 weeks - these extreme cases don't affect the median as much as they would affect the average!</p>
+            </div>
+            
+            <div class="interactive-element">
+                <h3>🧠 Test Your Understanding!</h3>
+                <p>Can you explain why the median fell in the 8-13 weeks group?</p>
+                <button class="calculate-btn" onclick="showExplanation()">Show Explanation</button>
+                <div id="explanation" class="result"></div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Practice Problem -->
+        <div class="slide">
+            <h1>🎯 Quick Practice</h1>
+            <p>Try this simpler example to test your understanding:</p>
+            
+            <table>
+                <thead>
+                    <tr><th>Age Groups</th><th>Number of Students</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>15-20</td><td>10</td></tr>
+                    <tr><td>20-25</td><td>15</td></tr>
+                    <tr><td>25-30</td><td>20</td></tr>
+                    <tr><td>30-35</td><td>5</td></tr>
+                </tbody>
+            </table>
+            
+            <div class="interactive-element">
+                <h3>Challenge Questions:</h3>
+                <p>1. What is the total number of students?</p>
+                <p>2. What position should the median be at?</p>
+                <p>3. Which age group contains the median?</p>
+                <button class="calculate-btn" onclick="showPracticeAnswers()">Show Answers</button>
+                <div id="practiceAnswers" class="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+        <span class="slide-counter"><span id="currentSlide">1</span> / <span id="totalSlides">8</span></span>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+            
+            document.getElementById('currentSlide').textContent = index + 1;
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').disabled = index === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            currentSlideIndex += direction;
+            if (currentSlideIndex < 0) currentSlideIndex = 0;
+            if (currentSlideIndex >= totalSlides) currentSlideIndex = totalSlides - 1;
+            showSlide(currentSlideIndex);
+        }
+
+        // Interactive functions
+        function calculateTotal() {
+            const frequencies = [71, 65, 49, 31, 74, 68, 93, 47, 25, 132];
+            const total = frequencies.reduce((sum, freq) => sum + freq, 0);
+            document.getElementById('totalResult').innerHTML = 
+                `<p>Total = ${frequencies.join(' + ')} = <strong>${total} people</strong></p>`;
+        }
+
+        function showPosition() {
+            document.getElementById('positionResult').innerHTML = 
+                `<p>We need to find the <strong>328th person</strong> in our ordered list of 655 people.</p>
+                <p>This person's unemployment duration is our median!</p>`;
+        }
+
+        function highlightMedianClass() {
+            // Highlight the median class
+            document.getElementById('cum6').classList.add('highlight');
+            document.querySelector('#cumulativeTable tbody tr:nth-child(6)').style.backgroundColor = '#ffeb3b';
+            
+            document.getElementById('medianClassResult').innerHTML = 
+                `<p><strong>The 328th person falls in the 8-13 weeks group!</strong></p>
+                <p>Why? Because positions 291-358 are in this group, and 328 is between 291 and 358.</p>`;
+        }
+
+        function calculateMedian() {
+            document.getElementById('medianCalculation').innerHTML = 
+                `<div style="text-align: left; font-family: monospace;">
+                <p><strong>Step-by-step calculation:</strong></p>
+                <p>Median = L + [(N/2 - CF)/f] × h</p>
+                <p>Median = 8 + [(655/2 - 290)/68] × 5</p>
+                <p>Median = 8 + [(327.5 - 290)/68] × 5</p>
+                <p>Median = 8 + [37.5/68] × 5</p>
+                <p>Median = 8 + 0.551 × 5</p>
+                <p>Median = 8 + 2.79</p>
+                <p><strong>Median = 10.79 weeks</strong></p>
+                </div>`;
+        }
+
+        function showExplanation() {
+            document.getElementById('explanation').innerHTML = 
+                `<p>The median fell in the 8-13 weeks group because:</p>
+                <p>• Positions 1-290 were in earlier groups</p>
+                <p>• Position 328 (our median position) falls within positions 291-358</p>
+                <p>• Positions 291-358 all belong to the 8-13 weeks group</p>
+                <p>So the median must be somewhere in that 8-13 weeks range!</p>`;
+        }
+
+        function showPracticeAnswers() {
+            document.getElementById('practiceAnswers').innerHTML = 
+                `<div style="text-align: left;">
+                <p><strong>Answers:</strong></p>
+                <p>1. Total students = 10 + 15 + 20 + 5 = 50</p>
+                <p>2. Median position = (50 + 1) ÷ 2 = 25.5 (average of 25th and 26th)</p>
+                <p>3. The median is in the 25-30 age group because:</p>
+                <p>&nbsp;&nbsp;&nbsp;• Positions 1-10: 15-20 group</p>
+                <p>&nbsp;&nbsp;&nbsp;• Positions 11-25: 20-25 group</p>
+                <p>&nbsp;&nbsp;&nbsp;• Positions 26-45: 25-30 group ✓</p>
+                <p>Since we need positions 25-26, they both fall in the 25-30 group!</p>
+                </div>`;
+        }
+
+        // Initialize
+        showSlide(0);
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') changeSlide(-1);
+            if (event.key === 'ArrowRight') changeSlide(1);
+        });
+    </script>
+</body>
+</html>
